@@ -43,3 +43,4 @@ yarn-error.*
 # Aconchego
 .env
 dist-preview/
+site/

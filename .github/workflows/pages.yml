@@ -1,0 +1,52 @@
+# Publica a versão web em modo demonstração no GitHub Pages a cada push na main.
+# Em repositório privado, o GitHub Pages exige plano pago (Pro/Team); em repositório público é grátis.
+name: Publicar prévia web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./supabase/run-tests.sh
+      - run: npm ci && npx vitest run && npx tsc --noEmit
+        working-directory: worker
+      - run: npm ci && npx vitest run && npx tsc --noEmit
+        working-directory: app
+  publicar:
+    needs: testar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: app
+      - name: Gerar site (modo demonstração)
+        working-directory: app
+        env:
+          EXPO_PUBLIC_DEMO: '1'
+          EXPO_BASE_URL: /${{ github.event.repository.name }}
+        run: |
+          npx expo export -p web --output-dir site
+          cp site/index.html site/404.html
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app/site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -29,4 +29,6 @@ Início por dia e Linha do tempo por mês, foto em tela cheia, layout de iPad/we
 Modo demonstração: sem `EXPO_PUBLIC_SUPABASE_URL` o app roda sem servidor, com dados só no aparelho
 (código de entrada `123456`). É o que está na prévia web.
 
+Prévia publicada (modo demonstração): https://ronaldguilh.github.io/aconchego/ — publicada pelo GitHub Actions a cada push na `main` (veja `.github/workflows/pages.yml`).
+
 Veja `docs/CONFIGURAR.md` para criar as contas e `docs/TESTAR-NO-CELULAR.md` para instalar no celular.
