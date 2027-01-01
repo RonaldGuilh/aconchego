@@ -11,6 +11,6 @@ trap '"$PGBIN/pg_ctl" -D "$DIR" stop -m fast >/dev/null 2>&1 || true; rm -rf "$D
 "$PGBIN/pg_ctl" -D "$DIR" -o "-p $PORT -k $DIR" -l "$DIR/log" start >/dev/null
 P="psql -h $DIR -p $PORT -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 $P -f tests/00_shim_supabase.sql
-$P -f migrations/*.sql
+for m in migrations/*.sql; do $P -f "$m"; done
 $P -f tests/01_helpers.sql
-$P -f tests/10_isolamento_familias.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  /  /'
+for t in tests/[1-9]*.sql; do $P -f "$t" || exit 1; done 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ NOTICE:  /  /'

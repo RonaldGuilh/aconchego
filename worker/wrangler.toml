@@ -2,6 +2,10 @@ name = "aconchego-fotos"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
+# Envia os avisos para o celular a cada minuto
+[triggers]
+crons = ["* * * * *"]
+
 [vars]
 SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
 PUBLIC_URL = "https://aconchego-fotos.SEU-USUARIO.workers.dev"
@@ -14,3 +18,4 @@ APP_RETURN_PREFIXES = "aconchego://,https://aconchego.pages.dev"
 #   npx wrangler secret put GOOGLE_CLIENT_SECRET
 #   npx wrangler secret put TOKEN_ENC_KEY     (32 bytes aleatórios em base64url)
 #   npx wrangler secret put SIGNING_SECRET
+#   npx wrangler secret put EXPO_ACCESS_TOKEN (opcional)

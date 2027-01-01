@@ -24,7 +24,29 @@ npx eas-cli@latest build --profile development --platform ios
 ```
 Instale pelo link que o EAS mostrar. (Na Fase 5 passamos para o TestFlight.)
 
-## Roteiro de teste (10 minutos)
+## Roteiro da Fase 2 (15 minutos, com dois celulares)
+Celular A = você (administrador). Celular B = outra pessoa, com outro e-mail.
+1. A: Família › Convidar pessoas › escreva "Avós" › Criar link › Enviar por WhatsApp (para você mesmo).
+2. B: abra o link › Entrar com e-mail › aceite a privacidade › Pedir para entrar. Aparece "Quase lá!".
+3. A: chega a notificação "… pediu para entrar". Toque nela: abre a aba Família com o pedido.
+   Toque em "Escolher permissões" › "Só ver e comentar" › Aprovar.
+4. B: toque em "Ver se já aprovaram" (ou receba a notificação). As fotos aparecem.
+   Na aba Adicionar aparece que falta permissão. Numa foto não há "Salvar no aparelho".
+5. B: abra uma foto › Curtir › escreva um comentário. A: recebe as duas notificações; no Início a foto
+   mostra ♥ 1 e 💬 1.
+6. A: Família › pessoa B › ligue "Enviar fotos" (com aprovação). B: envie 3 fotos.
+   A: recebe "… enviou 3 fotos que esperam sua aprovação" › Ver e aprovar › Aprovar todas.
+7. A: Família › pessoa B › desligue "Comentar". B: a caixa de comentário some.
+8. A: Família › pessoa B › Tirar da família. B: ao abrir o app, não vê mais nada.
+9. A: Convidar pessoas › Cancelar o link. Abrir o link de novo mostra "Este convite foi cancelado".
+10. Avisos (sino no Início) › desligue "Curtidas". Curtidas novas não geram mais notificação.
+
+Na prévia web (modo demonstração) dá para ver quase tudo sem segundo celular: a família de exemplo já
+tem um pedido do "Vô Zé", duas fotos da "Vó Lúcia" esperando aprovação, curtidas e comentários. Para ver
+como um familiar enxerga o app, entre com outro navegador, cole o link do convite em "Recebeu um convite?",
+peça para entrar e toque em "Simular aprovação".
+
+## Roteiro da Fase 1 (10 minutos)
 1. Entre com seu e-mail e o código recebido. Aceite a privacidade e dê seu nome.
 2. Crie a família e cadastre o bebê com a data de nascimento.
    Confira no Início: "Fulana tem X meses e Y dias".

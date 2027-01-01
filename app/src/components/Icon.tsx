@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'home' | 'timeline' | 'plus' | 'calendar' | 'family' | 'back' | 'check' | 'trash' | 'drive';
+export type IconName = 'home' | 'timeline' | 'plus' | 'calendar' | 'family' | 'back' | 'check' | 'trash' | 'drive' | 'heart' | 'heartFill' | 'comment' | 'bell' | 'link' | 'share' | 'download' | 'send' | 'x';
 
 export function Icon({ name, color, size = 26 }: { name: IconName; color: string; size?: number }) {
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -14,6 +14,15 @@ export function Icon({ name, color, size = 26 }: { name: IconName; color: string
       {name === 'back' && <Path d="M15 5l-7 7 7 7" {...p} strokeWidth={2.4} />}
       {name === 'check' && <Path d="M5 12.5l4.5 4.5L19 7.5" {...p} strokeWidth={2.6} />}
       {name === 'trash' && (<><Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" {...p} /></>)}
+      {name === 'heart' && <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" {...p} />}
+      {name === 'heartFill' && <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" {...p} fill={color} />}
+      {name === 'comment' && <Path d="M4 5h16v11H9l-5 4z" {...p} />}
+      {name === 'bell' && (<><Path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" {...p} /><Path d="M10 20a2 2 0 0 0 4 0" {...p} /></>)}
+      {name === 'link' && (<><Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" {...p} /><Path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" {...p} /></>)}
+      {name === 'share' && (<><Path d="M12 3v12M7 8l5-5 5 5" {...p} /><Path d="M5 13v7h14v-7" {...p} /></>)}
+      {name === 'download' && (<><Path d="M12 4v11M7 10l5 5 5-5" {...p} /><Path d="M5 20h14" {...p} /></>)}
+      {name === 'send' && <Path d="M4 12l16-8-6 16-3-7z" {...p} />}
+      {name === 'x' && <Path d="M6 6l12 12M18 6L6 18" {...p} strokeWidth={2.4} />}
       {name === 'drive' && (<><Path d="M8 4h8l5 9-4 7H7l-4-7z" {...p} /><Path d="M8 4l5 9H3M16 4l-5 9 4 7M13 13h8" {...p} /></>)}
     </Svg>
   );

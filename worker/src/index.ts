@@ -2,6 +2,7 @@
 // Nenhum arquivo do Drive é compartilhado: toda leitura e todo envio passam por aqui,
 // e aqui sempre se pergunta ao banco (com o token da própria pessoa, sob RLS) se ela pode.
 import { decrypt, encrypt, sign, verify } from './crypto';
+import { dispatchPushes } from './push';
 
 export interface Env {
   SUPABASE_URL: string;
@@ -13,6 +14,7 @@ export interface Env {
   SIGNING_SECRET: string;
   PUBLIC_URL: string; // endereço público deste worker, sem barra no fim
   APP_RETURN_PREFIXES: string; // ex.: "aconchego://,https://aconchego.pages.dev"
+  EXPO_ACCESS_TOKEN?: string; // opcional: só se ligar "push security" na conta Expo
 }
 
 export const VARIANTS = ['original', 'display', 'thumb'] as const;
@@ -314,6 +316,10 @@ export default {
       console.error(e);
       return json({ error: 'erro inesperado' }, 500);
     }
+  },
+  // a cada minuto: manda para o celular os avisos novos (fotos, comentários, curtidas, pedidos)
+  async scheduled(_ev: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    ctx.waitUntil(dispatchPushes((fn, args) => rpc(env, fn, args), env.EXPO_ACCESS_TOKEN).catch((e) => console.error('push', e)));
   },
 };
 

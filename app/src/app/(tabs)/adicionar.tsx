@@ -41,7 +41,9 @@ export default function Adicionar() {
   return (
     <Screen>
       <Title sub="Escolha várias de uma vez. O envio continua mesmo se você sair desta tela.">Adicionar fotos</Title>
-      {!family.driveConnected ? (
+      {!family.me.canUpload ? (
+        <Notice tone="info">Por enquanto você pode ver, curtir e comentar. Para enviar fotos, peça ao administrador da família para liberar.</Notice>
+      ) : !family.driveConnected ? (
         <Notice>
           <Body style={{ marginBottom: 10 }}>{isAdmin ? 'Falta conectar o Google Drive, onde as fotos ficam guardadas.' : 'O administrador ainda não conectou o Google Drive da família.'}</Body>
           {isAdmin ? <Button label="Conectar agora" icon="drive" onPress={() => router.push('/familia')} /> : null}
@@ -52,7 +54,7 @@ export default function Adicionar() {
         <Card>
           <Body style={{ fontWeight: '700', marginBottom: 8 }}>Para quem são as fotos?</Body>
           <ChildPicker kids={kids} selected={selected} onChange={setSelected} multi />
-          <Small style={{ marginBottom: 14 }}>A data de cada foto vem do próprio arquivo. Dá para corrigir depois, abrindo a foto.</Small>
+          <Small style={{ marginBottom: 14 }}>A data de cada foto vem do próprio arquivo. Dá para corrigir depois, abrindo a foto.{family.role === 'family' && family.me.uploadNeedsApproval ? ' As fotos aparecem para a família depois que o administrador aprovar.' : ''}</Small>
           <Button label="Escolher fotos" icon="plus" disabled={!selected.length} onPress={pick} />
         </Card>
       )}

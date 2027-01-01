@@ -1,18 +1,18 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import { Icon } from '../../components/Icon';
 import { CHILD_COLORS, useTheme } from '../../components/theme';
-import { Body, Button, Card, H2, Notice, Row, Screen, Small, Title } from '../../components/ui';
+import { Body, Button, Card, H2, Row, Screen, Small, Title } from '../../components/ui';
 import { ageLabel } from '../../lib/age';
 import { friendlyError } from '../../lib/backend';
 import { config } from '../../lib/config';
 import { parseDay } from '../../lib/dates';
 import { backend, demoBackend } from '../../lib/index';
 import { useApp } from '../../lib/store';
-import type { Member } from '../../lib/types';
-
-const ROLE: Record<Member['role'], string> = { admin: 'Administrador', coadmin: 'Coadministrador', family: 'Familiar' };
+import { ROLE_LABEL as ROLE, timeAgo } from '../../lib/social';
+import { NEW_MEMBER_PERMS, type Member } from '../../lib/types';
 
 export default function Familia() {
   const { family, children: kids, refresh, session } = useApp();
@@ -21,12 +21,17 @@ export default function Familia() {
   const [members, setMembers] = useState<Member[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const load = useCallback(() => {
+    if (family) backend.members(family.id).then(setMembers).catch(() => undefined);
+  }, [family]);
   useFocusEffect(
     useCallback(() => {
-      if (family) backend.members(family.id).then(setMembers).catch(() => undefined);
+      load();
       refresh();
     }, [family?.id]), // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const requests = members.filter((m) => m.status === 'pending');
+  const active = members.filter((m) => m.status === 'active');
 
   if (!family) return null;
   const isAdmin = family.role !== 'family';
@@ -74,14 +79,45 @@ export default function Familia() {
       ))}
       {isAdmin ? <Button label="Adicionar filho" kind="soft" icon="plus" onPress={() => router.push('/filho-novo')} /> : null}
 
+      {isAdmin && requests.length ? (
+        <>
+          <H2>Pedidos para entrar ({requests.length})</H2>
+          {requests.map((m) => (
+            <Card key={m.userId} style={{ backgroundColor: c.warn, gap: 10 }}>
+              <Body><Body style={{ fontWeight: '800' }}>{m.name}</Body> pediu para entrar · {timeAgo(m.requestedAt)}</Body>
+              <Row>
+                <Button label="Aprovar" icon="check" onPress={async () => {
+                  await backend.updateMember(family.id, m.userId, { status: 'active', ...NEW_MEMBER_PERMS }).catch((e) => setError(friendlyError(e)));
+                  load();
+                }} />
+                <Button label="Escolher permissões" kind="soft" onPress={() => router.push(`/pessoa/${m.userId}`)} />
+                <Button label="Recusar" kind="danger" onPress={async () => { await backend.rejectRequest(family.id, m.userId).catch((e) => setError(friendlyError(e))); load(); }} />
+              </Row>
+              <Small>“Aprovar” libera ver, curtir e comentar. Dá para mudar depois.</Small>
+            </Card>
+          ))}
+        </>
+      ) : null}
+
       <H2>Pessoas</H2>
-      {members.map((m) => (
-        <Card key={m.userId} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Body style={{ fontWeight: '700' }}>{m.name}{m.userId === session?.userId ? ' (você)' : ''}</Body>
-          <Small>{ROLE[m.role]}</Small>
-        </Card>
+      {active.map((m) => (
+        <Pressable key={m.userId} accessibilityRole="button" accessibilityLabel={`${m.name}, ${m.relation ? m.relation + ', ' : ''}${ROLE[m.role]}`} onPress={() => router.push(`/pessoa/${m.userId}`)}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.rose, alignItems: 'center', justifyContent: 'center' }}>
+              <Body style={{ fontWeight: '800' }}>{m.name.slice(0, 1).toUpperCase()}</Body>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Body style={{ fontWeight: '700' }}>{m.name}{m.userId === session?.userId ? ' (você)' : ''}</Body>
+              <Small>{[m.relation, ROLE[m.role]].filter(Boolean).join(' · ')}</Small>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="back" color={c.mut} size={20} /></View>
+          </Card>
+        </Pressable>
       ))}
-      <Notice tone="info">Convites por link, aprovação de pedidos e permissões por pessoa chegam na Fase 2.</Notice>
+      {isAdmin ? <Button label="Convidar pessoas" icon="link" onPress={() => router.push('/convidar')} /> : null}
+
+      <H2>Avisos</H2>
+      <Button label="Avisos e notificações" kind="soft" icon="bell" onPress={() => router.push('/avisos')} />
 
       <H2>Conta</H2>
       <Row>

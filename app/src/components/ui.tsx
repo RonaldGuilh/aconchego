@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { signedUrl } from '../lib/urls';
 import type { Variant } from '../lib/types';
 import { Icon, type IconName } from './Icon';
@@ -157,4 +158,33 @@ export function Photo({ id, variant = 'thumb', style, label, uri: direct }: { id
 
 export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }, style]}>{children}</View>;
+}
+
+/** Linha com interruptor: texto grande à esquerda, fácil de tocar. */
+export function Toggle({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: disabled ? 0.5 : 1 }}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: type.body, color: c.ink, fontWeight: '600' }}>{label}</Text>
+        {hint ? <Small>{hint}</Small> : null}
+      </View>
+      <View style={{ width: 56, height: 32, borderRadius: 16, backgroundColor: value ? c.coral : c.line, padding: 3, alignItems: value ? 'flex-end' : 'flex-start' }}>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' }} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Cabeçalho simples de tela aberta por cima (modal): botão Voltar grande. */
+export function Back({ label = 'Voltar' }: { label?: string }) {
+  return <Button label={label} kind="soft" icon="back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ alignSelf: 'flex-start', marginBottom: 12 }} />;
 }

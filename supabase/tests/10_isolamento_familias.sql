@@ -110,7 +110,7 @@ select t.throws($$select begin_upload((select v from ids where k='famA'), repeat
   'novo familiar, por padrão, não envia fotos');
 select t.ok(not can((select v from ids where k='famA'), 'download') and not can((select v from ids where k='famA'), 'screenshot'),
   'novo familiar, por padrão, não baixa nem tira print');
-update family_members set role = 'admin', can_download = true where user_id = auth.uid();
+select t.throws($$update family_members set role = 'admin', can_download = true where user_id = auth.uid()$$, 'familiar não consegue editar a tabela de membros direto');
 reset role;
 select t.ok((select role = 'family' and not can_download from family_members where user_id = 'aaaaaaaa-0000-0000-0000-000000000002'),
   'familiar não se promove nem se dá permissão');

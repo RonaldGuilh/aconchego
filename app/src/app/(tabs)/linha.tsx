@@ -8,7 +8,7 @@ import { useApp } from '../../lib/store';
 import { byMonth, forChild } from '../../lib/timeline';
 
 export default function Linha() {
-  const { children: kids, media, childId, setChildId } = useApp();
+  const { children: kids, approved: media, childId, setChildId } = useApp();
   const { wide } = useTheme();
   const kid = kids.find((k) => k.id === childId) ?? kids[0];
   const sections = useMemo(() => byMonth(forChild(media, kid?.id ?? null), kid), [media, kid]);
