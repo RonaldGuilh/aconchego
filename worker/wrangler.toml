@@ -1,0 +1,16 @@
+name = "aconchego-fotos"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
+PUBLIC_URL = "https://aconchego-fotos.SEU-USUARIO.workers.dev"
+APP_RETURN_PREFIXES = "aconchego://,https://aconchego.pages.dev"
+
+# Segredos (não vão no arquivo). Defina com:
+#   npx wrangler secret put SUPABASE_ANON_KEY
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+#   npx wrangler secret put TOKEN_ENC_KEY     (32 bytes aleatórios em base64url)
+#   npx wrangler secret put SIGNING_SECRET
